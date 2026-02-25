@@ -1,0 +1,197 @@
+# ==========================================================
+# TASK 3: FILE AUTOMATION SCRIPT
+# Internship Task - Python Automation
+# Objective: Move all .jpg files from source to destination
+# ==========================================================
+
+import os
+import shutil
+from datetime import datetime
+
+# Program title
+print("========================================")
+print("     FILE AUTOMATION PROGRAM")
+print(" Move all .jpg files automatically")
+print("========================================")
+
+# Function to print separator
+def print_separator():
+    print("----------------------------------------")
+
+# Take user input
+print_separator()
+source_folder = input("Enter SOURCE folder path: ")
+destination_folder = input("Enter DESTINATION folder path: ")
+file_extension = ".jpg"
+
+# Check source folder exists
+print_separator()
+if not os.path.exists(source_folder):
+    print("ERROR: Source folder does not exist.")
+    print("Program terminated.")
+    exit()
+
+# Create destination folder if not exists
+if not os.path.exists(destination_folder):
+    try:
+        os.makedirs(destination_folder)
+        print("Destination folder created successfully.")
+    except Exception as e:
+        print("ERROR creating destination folder:", e)
+        exit()
+else:
+    print("Destination folder already exists.")
+
+# Initialize counters
+moved_count = 0
+skipped_count = 0
+error_count = 0
+
+# Log list
+log_data = []
+
+# Start time
+start_time = datetime.now()
+
+print_separator()
+print("Scanning files...")
+print_separator()
+
+# Get list of files
+try:
+    files = os.listdir(source_folder)
+except Exception as e:
+    print("ERROR reading source folder:", e)
+    exit()
+
+# Check if folder is empty
+if len(files) == 0:
+    print("No files found in source folder.")
+else:
+    print("Total files found:", len(files))
+
+print_separator()
+
+# Process each file
+for file_name in files:
+
+    source_path = os.path.join(source_folder, file_name)
+
+    # Check if it is file
+    if os.path.isfile(source_path):
+
+        # Check extension
+        if file_name.lower().endswith(file_extension):
+
+            try:
+                destination_path = os.path.join(destination_folder, file_name)
+
+                # Move file
+                shutil.move(source_path, destination_path)
+
+                print("MOVED:", file_name)
+
+                log_data.append("MOVED: " + file_name)
+
+                moved_count += 1
+
+            except Exception as e:
+
+                print("ERROR moving:", file_name)
+
+                log_data.append("ERROR: " + file_name)
+
+                error_count += 1
+
+        else:
+            print("SKIPPED:", file_name)
+
+            log_data.append("SKIPPED: " + file_name)
+
+            skipped_count += 1
+
+    else:
+        print("NOT A FILE:", file_name)
+
+# End time
+end_time = datetime.now()
+
+time_taken = end_time - start_time
+
+print_separator()
+
+# Display summary
+print("SUMMARY REPORT")
+print_separator()
+
+print("Files moved   :", moved_count)
+print("Files skipped :", skipped_count)
+print("Errors        :", error_count)
+print("Time taken    :", time_taken)
+
+print_separator()
+
+# Save report to file
+report_file = "automation_report.txt"
+
+try:
+    with open(report_file, "w") as file:
+
+        file.write("FILE AUTOMATION REPORT\n")
+        file.write("======================\n")
+
+        file.write("Date: " + str(datetime.now()) + "\n\n")
+
+        for entry in log_data:
+            file.write(entry + "\n")
+
+        file.write("\nSUMMARY\n")
+        file.write("Files moved: " + str(moved_count) + "\n")
+        file.write("Files skipped: " + str(skipped_count) + "\n")
+        file.write("Errors: " + str(error_count) + "\n")
+        file.write("Time taken: " + str(time_taken) + "\n")
+
+    print("Report saved as:", report_file)
+
+except Exception as e:
+
+    print("Error saving report:", e)
+
+print_separator()
+print("Program completed successfully.")
+print_separator()
+
+
+========================================
+     FILE AUTOMATION PROGRAM
+ Move all .jpg files automatically
+========================================
+
+Enter SOURCE folder path: C:\Users\SONU\images
+Enter DESTINATION folder path: C:\Users\SONU\backup
+
+Destination folder created successfully.
+
+Scanning files...
+----------------------------------------
+Total files found: 5
+----------------------------------------
+
+MOVED: photo1.jpg
+MOVED: photo2.jpg
+SKIPPED: file.txt
+SKIPPED: notes.pdf
+MOVED: image.jpg
+
+----------------------------------------
+SUMMARY REPORT
+----------------------------------------
+
+Files moved   : 3
+Files skipped : 2
+Errors        : 0
+Time taken    : 0:00:01.234567
+
+Report saved as: automation_report.txt
+
+Program completed successfully.
